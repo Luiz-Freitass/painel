@@ -60,6 +60,13 @@ th{color:var(--dim);font-weight:500}
 details{color:var(--dim);font-size:13px}
 summary{cursor:pointer}
 details ul{margin:8px 0 0;padding-left:1.2em;line-height:1.6}
+.gh{overflow-x:auto;position:relative;padding-top:4px}
+.gh svg{display:block}
+.gh text{fill:var(--dim);font-size:10px;font-family:inherit}
+.legenda{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--dim);font-size:12px}
+.legenda a{color:var(--mut);text-decoration:none}.legenda a:hover{color:var(--fg)}
+.escala{display:inline-flex;align-items:center;gap:3px}
+.escala i{width:10px;height:10px;border-radius:2px;display:inline-block}
 footer{color:var(--dim);font-size:12px}
 </style>
 </head>
@@ -89,6 +96,17 @@ footer{color:var(--dim);font-size:12px}
         </div>
       </div>
       <div class="chart" id="grafico"></div>
+    </section>
+
+    <section class="card" id="github">
+      <div class="head">
+        <div><span class="big" id="gh-total">—</span><span class="unit">contribuições no GitHub no último ano</span></div>
+      </div>
+      <div class="gh" id="gh-grade"><p class="msg">Carregando…</p></div>
+      <div class="legenda">
+        <a href="https://github.com/Luiz-Freitass" target="_blank" rel="noopener" id="gh-link">github.com/Luiz-Freitass</a>
+        <span class="escala">menos <i style="background:#1c1c1f"></i><i style="background:#0e4429"></i><i style="background:#006d32"></i><i style="background:#26a641"></i><i style="background:#39d353"></i> mais</span>
+      </div>
     </section>
 
     <section>
@@ -270,7 +288,46 @@ footer{color:var(--dim);font-size:12px}
     tb.appendChild(tr);
   }
 
-  function tudo(){ marcar(); desenharPrincipal(); desenharSparks(); }
+
+  // Quadro de contribuições do GitHub (último ano, dia a dia)
+  let gh = null;
+  try { gh = await (await fetch('github.json', {cache:'no-cache'})).json(); } catch(e){}
+  const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const COR = ['#1c1c1f','#0e4429','#006d32','#26a641','#39d353'];
+  function desenharGithub(){
+    const el = document.getElementById('gh-grade');
+    if (!gh){ el.innerHTML='<p class="msg">O quadro do GitHub não carregou.</p>'; return; }
+    document.getElementById('gh-total').textContent = nf0.format(gh.total);
+    const dias = gh.dias.map(([d,n])=>({d,n,dt:new Date(d+'T12:00:00Z')}));
+    const inicio = dias[0].dt, semanas = Math.ceil((dias.length + inicio.getUTCDay())/7);
+    const max = d3.max(dias,x=>x.n)||1;
+    const nivel = n => n===0?0:Math.min(4, Math.ceil(n/max*4));
+    const ml=26, mt=16, W0=Math.max(300, el.clientWidth||700);
+    const passo = Math.max(11, Math.min(16, Math.floor((W0-ml)/semanas)));
+    const cel = passo-3, W = ml+semanas*passo, H = mt+7*passo;
+    el.innerHTML='';
+    const svg = d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img')
+      .attr('aria-label', gh.total+' contribuições no GitHub no último ano, dia a dia');
+    const col = x => Math.floor((Math.round((x.dt-inicio)/864e5) + inicio.getUTCDay())/7);
+    [['seg',1],['qua',3],['sex',5]].forEach(([t,i])=>svg.append('text').attr('x',0).attr('y',mt+i*passo+cel-1).text(t));
+    let ultimoMes=-1, ultimaCol=-9;
+    dias.forEach(x=>{ const m=x.dt.getUTCMonth(), c=col(x);
+      if (m!==ultimoMes && x.dt.getUTCDate()<=7 && c-ultimaCol>=3){ svg.append('text').attr('x',ml+c*passo).attr('y',10).text(MES[m]); ultimaCol=c; }
+      ultimoMes=m; });
+    const t = document.createElement('div'); t.className='tip'; t.hidden=true; el.appendChild(t);
+    svg.append('g').selectAll('rect').data(dias).join('rect')
+      .attr('x',x=>ml+col(x)*passo).attr('y',x=>mt+x.dt.getUTCDay()*passo)
+      .attr('width',cel).attr('height',cel).attr('rx',2).style('fill',x=>COR[nivel(x.n)])
+      .on('pointerenter',(ev,x)=>{
+        t.textContent = (x.n===0?'Nenhuma contribuição':x.n===1?'1 contribuição':x.n+' contribuições')+' em '+dia(x.d)+'/'+x.d.slice(0,4);
+        t.hidden=false; const w=t.offsetWidth, px=ml+col(x)*passo;
+        t.style.left=Math.max(0,Math.min(W-w,px-w/2))+'px'; t.style.top=(mt+x.dt.getUTCDay()*passo-30)+'px';
+      })
+      .on('pointerleave',()=>{t.hidden=true;});
+    el.scrollLeft = el.scrollWidth;
+  }
+
+  function tudo(){ marcar(); desenharPrincipal(); desenharGithub(); desenharSparks(); }
   tudo();
   let t; window.addEventListener('resize', ()=>{ clearTimeout(t); t=setTimeout(tudo,150); });
 })();

@@ -1,0 +1,23 @@
+name: Atualiza GitHub
+on:
+  schedule:
+    - cron: '0 3,15 * * *'   # 00h e 12h no horário de Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  atualiza:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/github.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          git config user.name "painel-bot"
+          git config user.email "painel-bot@users.noreply.github.com"
+          git add github.json dados.json
+          git diff --cached --quiet || (git commit -m "GitHub: números do dia" && git push)
