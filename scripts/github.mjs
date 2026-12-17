@@ -30,7 +30,7 @@ for (const [d, n] of dias) {
   porSemana[dom] = (porSemana[dom] || 0) + n;
 }
 const dados = JSON.parse(readFileSync('dados.json', 'utf8'));
-const vazio = { commits: null, faturamento: null, clientes: null, sono_h: null, treinos: null, posts: null, seguidores: null };
+const vazio = { commits: null, sono_h: null, treinos: null, posts: null };
 const primeira = dados.semanas.map(s => s.semana).sort()[0];
 for (const [dom, n] of Object.entries(porSemana)) {
   if (dom < primeira) continue;
@@ -39,6 +39,9 @@ for (const [dom, n] of Object.entries(porSemana)) {
   s.commits = n;
 }
 dados.semanas.sort((a, b) => a.semana.localeCompare(b.semana));
-const linhas = dados.semanas.map(s => '    ' + JSON.stringify(s).replace(/,"/g, ', "').replace(/":/g, '": '));
-writeFileSync('dados.json', '{\n  "atualizado": ' + JSON.stringify(dados.atualizado) + ',\n  "semanas": [\n' + linhas.join(',\n') + '\n  ]\n}\n');
+// Grava mantendo todas as chaves (meses, semanas...), uma linha por item
+const fmtObj = o => JSON.stringify(o).replace(/,"/g, ', "').replace(/":/g, '": ');
+const partes = Object.entries(dados).map(([k, v]) => '  ' + JSON.stringify(k) + ': ' +
+  (Array.isArray(v) ? (v.length ? '[\n' + v.map(x => '    ' + fmtObj(x)).join(',\n') + '\n  ]' : '[]') : JSON.stringify(v)));
+writeFileSync('dados.json', '{\n' + partes.join(',\n') + '\n}\n');
 console.log('total', cal.totalContributions, 'semanas', dados.semanas.length);

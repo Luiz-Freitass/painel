@@ -70,6 +70,13 @@ details ul{margin:8px 0 0;padding-left:1.2em;line-height:1.6}
 .legenda a{color:var(--mut);text-decoration:none}.legenda a:hover{color:var(--fg)}
 .escala{display:inline-flex;align-items:center;gap:3px}
 .escala i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.delta{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;min-height:15px}
+.delta.sobe{color:#4ade80}.delta.desce{color:#f87171}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.sub{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sub .rot{color:var(--dim);font-size:12px}
+.sub .val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.sub .val.vazio{font-size:14px;font-weight:400;color:var(--dim)}
 footer{color:var(--dim);font-size:12px}
 </style>
 </head>
@@ -95,6 +102,7 @@ footer{color:var(--dim);font-size:12px}
           <button type="button" data-aba="commits" aria-pressed="false">Contribuições</button>
           <button type="button" data-aba="faturamento" aria-pressed="false">Faturamento</button>
           <button type="button" data-aba="sono_h" aria-pressed="false">Sono</button>
+          <button type="button" data-aba="treinos" aria-pressed="false">Treinos</button>
           <button type="button" data-aba="posts" aria-pressed="false">Posts</button>
         </div>
       </div>
@@ -113,7 +121,7 @@ footer{color:var(--dim);font-size:12px}
     </section>
 
     <section>
-      <div class="sec"><h2>Meus números</h2><span>esta semana</span></div>
+      <div class="sec"><h2>Meus números</h2><span>últimas 2 semanas · faturamento do mês</span></div>
       <div class="grid" id="cartoes"></div>
     </section>
 
@@ -121,7 +129,7 @@ footer{color:var(--dim);font-size:12px}
       <div class="sec"><h2>Todas as semanas</h2><span>semana começa no domingo</span></div>
       <div class="tabwrap">
         <table>
-          <thead><tr><th>Semana de</th><th>GitHub</th><th>Faturamento</th><th>Sono (h)</th><th>Treinos</th><th>Posts</th></tr></thead>
+          <thead><tr><th>Semana de</th><th>GitHub</th><th>Sono (h)</th><th>Treinos</th><th>Posts</th></tr></thead>
           <tbody id="linhas"></tbody>
         </table>
       </div>
@@ -131,9 +139,10 @@ footer{color:var(--dim);font-size:12px}
       <summary>O que cada número quer dizer</summary>
       <ul>
         <li>A semana começa no domingo. A semana atual ainda está em andamento.</li>
+        <li>Os cartões somam as últimas 2 semanas e comparam com as 2 anteriores. O faturamento compara este mês com o mês passado.</li>
         <li>GitHub: commits, pull requests e issues que o GitHub conta na conta Luiz-Freitass.</li>
-        <li>Faturamento: dinheiro que entrou na semana, de qualquer projeto.</li>
-        <li>Sono: média de horas dormidas por noite na semana.</li>
+        <li>Faturamento: dinheiro que entrou no mês, de qualquer projeto.</li>
+        <li>Corpo: sono é a média de horas por noite; treinos é quantos treinos foram feitos.</li>
         <li>"sem dado": número ainda não informado.</li>
       </ul>
     </details>
@@ -146,47 +155,53 @@ footer{color:var(--dim);font-size:12px}
   const nf0 = new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
   const nf1 = new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
   const brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
-  const FMT = {commits:v=>nf0.format(v), faturamento:v=>brl.format(v), clientes:v=>nf0.format(v), sono_h:v=>nf1.format(v), treinos:v=>nf0.format(v), posts:v=>nf0.format(v), seguidores:v=>nf0.format(v)};
-  const FMTC = {...FMT, faturamento:v=>v>=1000?'R$ '+nf1.format(v/1000)+' mil':'R$ '+nf0.format(v), sono_h:v=>nf1.format(v)+' h'};
-  const SUF = {commits:'/sem', faturamento:'/sem', clientes:'/sem', sono_h:' h/noite', treinos:'/sem', posts:'/sem', seguidores:''};
-  const TIT = {commits:'contribuições em 12 semanas', faturamento:'faturados em 12 semanas', sono_h:'h de sono por noite, média de 12 semanas', posts:'posts em 12 semanas'};
-  const CARTOES = [
-    {c:'commits', nome:'GitHub', desc:'Contribuições por semana.', cor:'#a3e635', ico:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>'},
-    {c:'faturamento', nome:'Faturamento', desc:'Dinheiro que entrou na semana, de qualquer projeto.', cor:'#facc15', ico:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.5 9.5c0-1-1.1-1.8-2.5-1.8s-2.5.8-2.5 1.8 1.1 1.6 2.5 1.9 2.5.9 2.5 1.9-1.1 1.9-2.5 1.9-2.5-.8-2.5-1.8"/>'},
-    {c:'sono_h', nome:'Sono', desc:'Média de horas por noite.', cor:'#818cf8', ico:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'},
-    {c:'treinos', nome:'Treinos', desc:'Treinos feitos na semana.', cor:'#fb923c', ico:'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'},
-    {c:'posts', nome:'Posts', desc:'Posts publicados na semana.', cor:'#f472b6', ico:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'}
-  ];
-  const CAMPOS = CARTOES.map(x=>x.c);
-  const NOME = Object.fromEntries(CARTOES.map(x=>[x.c, x.nome]));
-  const num = v => (v===null||v===undefined||v==='') ? null : (isNaN(Number(v)) ? null : Number(v));
+  const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   const dia = s => s.slice(8,10)+'/'+s.slice(5,7);
+  const mesNome = k => MES[Number(k.slice(5,7))-1]+'/'+k.slice(2,4);
+  const num = v => (v===null||v===undefined||v==='') ? null : (isNaN(Number(v)) ? null : Number(v));
+  const reaisCurto = v => v>=1000 ? 'R$ '+nf1.format(v/1000)+' mil' : 'R$ '+nf0.format(v);
 
-  let dados;
+  let dados, gh = null;
   try { dados = await (await fetch('dados.json', {cache:'no-cache'})).json(); }
   catch(e){ document.getElementById('grafico').innerHTML = '<p class="msg">Os números não carregaram.</p>'; return; }
+  try { gh = await (await fetch('github.json', {cache:'no-cache'})).json(); } catch(e){}
+
   const semanas = [...dados.semanas].sort((a,b)=>a.semana.localeCompare(b.semana));
   const ult12 = semanas.slice(-12);
-  const ultima = semanas[semanas.length-1] || {};
+  const hoje = new Date();
+  const ult6 = [];
+  for (let i=5;i>=0;i--){ const d=new Date(hoje.getFullYear(), hoje.getMonth()-i, 1); ult6.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); }
+  const porMes = Object.fromEntries((dados.meses||[]).map(m=>[m.mes, num(m.faturamento)]));
+  const semRows = c => ult12.map(r=>({k:r.semana, rot:dia(r.semana), pre:'Semana de '+dia(r.semana), v:num(r[c])}));
 
-  const lista = c => ult12.map(r=>num(r[c])).filter(v=>v!==null);
-  const total = c => {
-    const vs = lista(c); if (!vs.length) return null;
-    if (c==='sono_h') return Math.round(vs.reduce((a,b)=>a+b,0)/vs.length*10)/10;
-    if (c==='seguidores') return vs[vs.length-1];
-    return vs.reduce((a,b)=>a+b,0);
+  // Cada número: de onde vem, como soma e como escreve
+  const S = {
+    commits:    {nome:'GitHub', rows:semRows('commits'), agreg:'soma', jan:2, fmt:v=>nf0.format(v), eixo:v=>nf0.format(v), suf:'', tit:'contribuições em 12 semanas', ref:'vs 2 semanas antes', aria:'Contribuições no GitHub por semana'},
+    faturamento:{nome:'Faturamento', rows:ult6.map(k=>({k, rot:MES[Number(k.slice(5,7))-1], pre:mesNome(k), v:porMes[k]??null})), agreg:'soma', jan:1, fmt:v=>brl.format(v), eixo:reaisCurto, suf:'', tit:'faturados nos últimos 6 meses', ref:'vs mês passado', aria:'Faturamento por mês'},
+    sono_h:     {nome:'Sono', rows:semRows('sono_h'), agreg:'media', jan:2, fmt:v=>nf1.format(v), eixo:v=>nf1.format(v)+' h', suf:' h/noite', tit:'h de sono por noite, média de 12 semanas', ref:'vs 2 semanas antes', aria:'Horas de sono por noite, média da semana'},
+    treinos:    {nome:'Treinos', rows:semRows('treinos'), agreg:'soma', jan:2, fmt:v=>nf0.format(v), eixo:v=>nf0.format(v), suf:'', tit:'treinos em 12 semanas', ref:'vs 2 semanas antes', aria:'Treinos por semana'},
+    posts:      {nome:'Posts', rows:semRows('posts'), agreg:'soma', jan:2, fmt:v=>nf0.format(v), eixo:v=>nf0.format(v), suf:'', tit:'posts em 12 semanas', ref:'vs 2 semanas antes', aria:'Posts por semana'}
   };
+  function agg(rows, modo){
+    const vs = rows.map(r=>r.v).filter(v=>v!==null); if (!vs.length) return null;
+    const s = vs.reduce((a,b)=>a+b,0);
+    return modo==='media' ? Math.round(s/vs.length*10)/10 : s;
+  }
+  function janela(c){
+    const x=S[c], n=x.jan, r=x.rows;
+    return {atual:agg(r.slice(-n), x.agreg), ant:agg(r.slice(-2*n,-n), x.agreg)};
+  }
 
-  const tc = total('commits');
-  document.getElementById('lado-commits').textContent = tc===null ? '—' : FMT.commits(tc);
-  if (dados.atualizado) document.getElementById('rodape').textContent = 'Atualizado em ' + dia(dados.atualizado) + '/' + dados.atualizado.slice(0,4) + '.';
+  const tc = agg(S.commits.rows,'soma');
+  document.getElementById('lado-commits').textContent = tc===null ? '—' : nf0.format(tc);
+  if (dados.atualizado) document.getElementById('rodape').textContent = 'Atualizado em ' + dia(dados.atualizado) + '/' + dados.atualizado.slice(0,4) + '. O GitHub se atualiza sozinho duas vezes por dia.';
 
-  function tip(el, svg, rows, cx, meia, W, H, c){
+  function tip(el, svg, rows, cx, meia, W, H, x){
     const t = document.createElement('div'); t.className='tip'; t.hidden=true; el.appendChild(t);
     svg.append('g').selectAll('rect').data(rows).join('rect')
       .attr('x', r=>cx(r)-meia).attr('width', meia*2).attr('y',0).attr('height',H).style('fill','transparent')
       .on('pointerenter pointermove', (ev,r)=>{
-        t.textContent = 'Semana de '+dia(r.semana)+': '+(r.v===null?'sem dado':FMT[c](r.v)+SUF[c]);
+        t.textContent = r.pre+': '+(r.v===null?'sem dado':x.fmt(r.v)+x.suf);
         t.hidden=false;
         const w=t.offsetWidth;
         t.style.left = Math.max(0, Math.min(W-w, cx(r)-w/2))+'px';
@@ -196,115 +211,62 @@ footer{color:var(--dim);font-size:12px}
   }
 
   // Gráfico grande
-  let aba = ['commits','faturamento','sono_h','posts'].find(c=>lista(c).length) || 'commits';
+  let aba = 'commits';
   const botoes = document.querySelectorAll('.tabs button');
   function marcar(){ botoes.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.aba===aba))); }
   botoes.forEach(b=>b.addEventListener('click', ()=>{ aba=b.dataset.aba; marcar(); desenharPrincipal(); }));
 
   function desenharPrincipal(){
-    const c = aba;
+    const x = S[aba], rows = x.rows;
     const tit = document.getElementById('titulo');
-    const v = total(c);
+    const v = agg(rows, x.agreg);
     tit.innerHTML = '';
     const big = document.createElement('span'); big.className='big';
     const u = document.createElement('span'); u.className='unit';
     if (v===null){ big.textContent='Sem número ainda'; u.textContent='em breve'; }
-    else { big.textContent = FMT[c](v); u.textContent = TIT[c]; }
+    else { big.textContent = x.fmt(v); u.textContent = x.tit; }
     tit.append(big,u);
 
     const el = document.getElementById('grafico');
-    const rows = ult12.map(r=>({semana:r.semana, v:num(r[c])}));
     if (!rows.some(r=>r.v!==null)){ el.innerHTML='<p class="msg">Sem dados ainda.</p>'; return; }
     const W = Math.max(240, el.clientWidth||600), H=220;
     el.innerHTML='';
-    const svg = d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label', NOME[c]+' por semana, últimas 12 semanas');
+    const svg = d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label', x.aria);
     const max = d3.max(rows,r=>r.v)||1;
     const y = d3.scaleLinear().domain([0,max]).nice();
     const ticks = y.ticks(3);
-    const fc = FMTC[c];
     const g0 = svg.append('g'); let ml=0;
-    ticks.forEach(t=>{ ml=Math.max(ml, g0.append('text').text(fc(t)).node().getComputedTextLength()); });
+    ticks.forEach(t=>{ ml=Math.max(ml, g0.append('text').text(x.eixo(t)).node().getComputedTextLength()); });
     g0.remove();
     const m = {t:12,r:4,b:24,l:Math.ceil(ml)+10};
-    const x = d3.scaleBand().domain(rows.map(r=>r.semana)).range([m.l,W-m.r]).padding(0.3);
+    const xs = d3.scaleBand().domain(rows.map(r=>r.k)).range([m.l,W-m.r]).padding(0.3);
     y.range([H-m.b,m.t]);
     svg.append('g').selectAll('line').data(ticks).join('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',t=>y(t)).attr('y2',t=>y(t)).style('stroke','#262626');
-    svg.append('g').selectAll('text').data(ticks).join('text').attr('x',m.l-8).attr('y',t=>y(t)+4).attr('text-anchor','end').text(fc);
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x',m.l-8).attr('y',t=>y(t)+4).attr('text-anchor','end').text(x.eixo);
     svg.append('g').selectAll('rect').data(rows.filter(r=>r.v!==null)).join('rect')
-      .attr('x',r=>x(r.semana)).attr('width',x.bandwidth())
+      .attr('x',r=>xs(r.k)).attr('width',xs.bandwidth())
       .attr('y',r=>Math.min(y(r.v),H-m.b-2)).attr('height',r=>Math.max(2,H-m.b-y(r.v))).attr('rx',3).style('fill','#fafafa');
     svg.append('g').selectAll('circle').data(rows.filter(r=>r.v===null)).join('circle')
-      .attr('cx',r=>x(r.semana)+x.bandwidth()/2).attr('cy',H-m.b-4).attr('r',2).style('fill','#3f3f46');
-    const k = Math.max(1, Math.ceil(42/x.step()));
+      .attr('cx',r=>xs(r.k)+xs.bandwidth()/2).attr('cy',H-m.b-4).attr('r',2).style('fill','#3f3f46');
+    const k = Math.max(1, Math.ceil(42/xs.step()));
     svg.append('g').selectAll('text').data(rows.filter((r,i)=>i%k===0)).join('text')
-      .attr('x',r=>x(r.semana)+x.bandwidth()/2).attr('y',H-6).attr('text-anchor','middle').text(r=>dia(r.semana));
-    tip(el, svg, rows, r=>x(r.semana)+x.bandwidth()/2, x.step()/2, W, H, c);
+      .attr('x',r=>xs(r.k)+xs.bandwidth()/2).attr('y',H-6).attr('text-anchor','middle').text(r=>r.rot);
+    tip(el, svg, rows, r=>xs(r.k)+xs.bandwidth()/2, xs.step()/2, W, H, x);
   }
-
-  // Cartões
-  const grade = document.getElementById('cartoes');
-  for (const k of CARTOES){
-    const a = document.createElement('article'); a.className='card m';
-    a.innerHTML = '<div class="mtop"><span class="ico" style="background:'+k.cor+'"><svg viewBox="0 0 24 24">'+k.ico+'</svg></span><h3></h3><span class="pill"></span></div><p></p><div class="spark"></div>';
-    a.querySelector('h3').textContent = k.nome;
-    a.querySelector('p').textContent = k.desc;
-    const v = num(ultima[k.c]);
-    const pill = a.querySelector('.pill');
-    if (v===null){ pill.textContent='sem dado'; pill.classList.add('vazio'); } else pill.textContent = FMT[k.c](v)+SUF[k.c];
-    grade.appendChild(a);
-  }
-  function desenharSparks(){
-    grade.querySelectorAll('.spark').forEach((el,i)=>{
-      const c = CARTOES[i].c;
-      const rows = ult12.map(r=>({semana:r.semana, v:num(r[c])}));
-      const W = Math.max(160, el.clientWidth||240), H=64;
-      el.innerHTML='';
-      const svg = d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label', NOME[c]+' nas últimas 12 semanas');
-      const x = d3.scalePoint().domain(rows.map(r=>r.semana)).range([3,W-3]);
-      const vals = rows.filter(r=>r.v!==null).map(r=>r.v);
-      if (!vals.length){
-        svg.append('line').attr('x1',3).attr('x2',W-3).attr('y1',H-8).attr('y2',H-8).style('stroke','#3f3f46').style('stroke-dasharray','3 4');
-        svg.append('text').attr('x',3).attr('y',H-18).text('sem dado ainda');
-        return;
-      }
-      const max = d3.max(vals);
-      let lo = (c==='seguidores'||c==='sono_h') ? d3.min(vals) : 0;
-      if (lo>=max) lo=0;
-      const y = d3.scaleLinear().domain([lo, max||1]).range([H-4,6]);
-      const def = r=>r.v!==null;
-      svg.append('path').datum(rows).attr('d', d3.area().defined(def).x(r=>x(r.semana)).y0(H-4).y1(r=>y(r.v))).style('fill','rgba(250,250,250,.08)');
-      svg.append('path').datum(rows).attr('d', d3.line().defined(def).x(r=>x(r.semana)).y(r=>y(r.v))).style('fill','none').style('stroke','#d4d4d8').style('stroke-width',1.5);
-      svg.append('g').selectAll('circle').data(rows.filter(def)).join('circle').attr('cx',r=>x(r.semana)).attr('cy',r=>y(r.v)).attr('r',1.8).style('fill','#fafafa');
-      tip(el, svg, rows, r=>x(r.semana), Math.max(4,x.step()/2), W, H, c);
-    });
-  }
-
-  // Tabela
-  const tb = document.getElementById('linhas');
-  for (const r of [...semanas].reverse()){
-    const tr = document.createElement('tr');
-    const td0 = document.createElement('td'); td0.textContent = dia(r.semana)+'/'+r.semana.slice(0,4); tr.appendChild(td0);
-    for (const c of CAMPOS){ const td=document.createElement('td'); const v=num(r[c]); td.textContent = v===null?'':FMT[c](v); tr.appendChild(td); }
-    tb.appendChild(tr);
-  }
-
 
   // Quadro de contribuições do GitHub (último ano, dia a dia)
-  let gh = null;
-  try { gh = await (await fetch('github.json', {cache:'no-cache'})).json(); } catch(e){}
-  const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   const COR = ['#1c1c1f','#0e4429','#006d32','#26a641','#39d353'];
   function desenharGithub(){
     const el = document.getElementById('gh-grade');
     if (!gh){ el.innerHTML='<p class="msg">O quadro do GitHub não carregou.</p>'; return; }
     document.getElementById('gh-total').textContent = nf0.format(gh.total);
     const dias = gh.dias.map(([d,n])=>({d,n,dt:new Date(d+'T12:00:00Z')}));
-    const inicio = dias[0].dt, semanas = Math.ceil((dias.length + inicio.getUTCDay())/7);
+    const inicio = dias[0].dt, semanasN = Math.ceil((dias.length + inicio.getUTCDay())/7);
     const max = d3.max(dias,x=>x.n)||1;
     const nivel = n => n===0?0:Math.min(4, Math.ceil(n/max*4));
     const ml=26, mt=16, W0=Math.max(300, el.clientWidth||700);
-    const passo = Math.max(11, Math.min(16, Math.floor((W0-ml)/semanas)));
-    const cel = passo-3, W = ml+semanas*passo, H = mt+7*passo;
+    const passo = Math.max(11, Math.min(16, Math.floor((W0-ml)/semanasN)));
+    const cel = passo-3, W = ml+semanasN*passo, H = mt+7*passo;
     el.innerHTML='';
     const svg = d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img')
       .attr('aria-label', gh.total+' contribuições no GitHub no último ano, dia a dia');
@@ -325,6 +287,90 @@ footer{color:var(--dim);font-size:12px}
       })
       .on('pointerleave',()=>{t.hidden=true;});
     el.scrollLeft = el.scrollWidth;
+  }
+
+  // Cartões: últimas 2 semanas contra as 2 anteriores (faturamento: este mês contra o passado)
+  const CARTOES = [
+    {c:'commits', desc:'Contribuições nas últimas 2 semanas.', cor:'#a3e635', ico:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>'},
+    {c:'faturamento', desc:'Dinheiro que entrou este mês, de qualquer projeto.', cor:'#facc15', ico:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.5 9.5c0-1-1.1-1.8-2.5-1.8s-2.5.8-2.5 1.8 1.1 1.6 2.5 1.9 2.5.9 2.5 1.9-1.1 1.9-2.5 1.9-2.5-.8-2.5-1.8"/>'},
+    {duo:['sono_h','treinos'], nome:'Corpo', desc:'Sono e treinos nas últimas 2 semanas.', cor:'#818cf8', ico:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>'},
+    {c:'posts', desc:'Posts publicados nas últimas 2 semanas.', cor:'#f472b6', ico:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'}
+  ];
+  const SUFCARD = {sono_h:' h/noite', treinos:' treinos'};
+  function delta(c){
+    const {atual, ant} = janela(c), x = S[c];
+    const p = document.createElement('div'); p.className='delta';
+    if (atual===null || ant===null){ p.textContent = atual===null ? '' : 'sem comparação ainda'; return p; }
+    const d = Math.round((atual-ant)*10)/10;
+    p.classList.add(d>0?'sobe':d<0?'desce':'igual');
+    p.textContent = (d>0?'↑ +':d<0?'↓ −':'= ')+(d===0?'':x.fmt(Math.abs(d))+(c==='sono_h'?' h':''))+(d===0?'igual ':' ')+x.ref;
+    return p;
+  }
+  const grade = document.getElementById('cartoes');
+  const sparks = [];
+  for (const k of CARTOES){
+    const a = document.createElement('article'); a.className='card m';
+    a.innerHTML = '<div class="mtop"><span class="ico" style="background:'+k.cor+'"><svg viewBox="0 0 24 24">'+k.ico+'</svg></span><h3></h3><span class="pill"></span></div><p></p>';
+    a.querySelector('h3').textContent = k.nome || S[k.c].nome;
+    a.querySelector('p').textContent = k.desc;
+    const pill = a.querySelector('.pill');
+    if (k.duo){
+      pill.textContent = '2 semanas'; pill.classList.add('vazio');
+      const duo = document.createElement('div'); duo.className='duo';
+      for (const c of k.duo){
+        const sub = document.createElement('div'); sub.className='sub';
+        const {atual} = janela(c);
+        sub.innerHTML = '<span class="rot"></span><span class="val"></span>';
+        sub.querySelector('.rot').textContent = S[c].nome;
+        const val = sub.querySelector('.val');
+        if (atual===null){ val.textContent='sem dado'; val.classList.add('vazio'); } else val.textContent = S[c].fmt(atual)+SUFCARD[c];
+        sub.appendChild(delta(c));
+        const sp = document.createElement('div'); sp.className='spark'; sub.appendChild(sp);
+        sparks.push({el:sp, c, H:44});
+        duo.appendChild(sub);
+      }
+      a.appendChild(duo);
+    } else {
+      const {atual} = janela(k.c);
+      if (atual===null){ pill.textContent='sem dado'; pill.classList.add('vazio'); } else pill.textContent = S[k.c].fmt(atual);
+      a.appendChild(delta(k.c));
+      const sp = document.createElement('div'); sp.className='spark'; a.appendChild(sp);
+      sparks.push({el:sp, c:k.c, H:64});
+    }
+    grade.appendChild(a);
+  }
+  function desenharSparks(){
+    for (const {el, c, H} of sparks){
+      const x = S[c], rows = x.rows;
+      const W = Math.max(110, el.clientWidth||240);
+      el.innerHTML='';
+      const svg = d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label', x.aria);
+      const xs = d3.scalePoint().domain(rows.map(r=>r.k)).range([3,W-3]);
+      const vals = rows.filter(r=>r.v!==null).map(r=>r.v);
+      if (!vals.length){
+        svg.append('line').attr('x1',3).attr('x2',W-3).attr('y1',H-8).attr('y2',H-8).style('stroke','#3f3f46').style('stroke-dasharray','3 4');
+        svg.append('text').attr('x',3).attr('y',H-18).text('sem dado ainda');
+        continue;
+      }
+      const max = d3.max(vals);
+      let lo = c==='sono_h' ? d3.min(vals) : 0;
+      if (lo>=max) lo=0;
+      const y = d3.scaleLinear().domain([lo, max||1]).range([H-4,6]);
+      const def = r=>r.v!==null;
+      svg.append('path').datum(rows).attr('d', d3.area().defined(def).x(r=>xs(r.k)).y0(H-4).y1(r=>y(r.v))).style('fill','rgba(250,250,250,.08)');
+      svg.append('path').datum(rows).attr('d', d3.line().defined(def).x(r=>xs(r.k)).y(r=>y(r.v))).style('fill','none').style('stroke','#d4d4d8').style('stroke-width',1.5);
+      svg.append('g').selectAll('circle').data(rows.filter(def)).join('circle').attr('cx',r=>xs(r.k)).attr('cy',r=>y(r.v)).attr('r',1.8).style('fill','#fafafa');
+      tip(el, svg, rows, r=>xs(r.k), Math.max(4,xs.step()/2), W, H, x);
+    }
+  }
+
+  // Tabela por semana
+  const tb = document.getElementById('linhas');
+  for (const r of [...semanas].reverse()){
+    const tr = document.createElement('tr');
+    const td0 = document.createElement('td'); td0.textContent = dia(r.semana)+'/'+r.semana.slice(0,4); tr.appendChild(td0);
+    for (const c of ['commits','sono_h','treinos','posts']){ const td=document.createElement('td'); const v=num(r[c]); td.textContent = v===null?'':S[c].fmt(v); tr.appendChild(td); }
+    tb.appendChild(tr);
   }
 
   function tudo(){ marcar(); desenharPrincipal(); desenharGithub(); desenharSparks(); }

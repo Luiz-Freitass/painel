@@ -1,13 +1,16 @@
 {
   "atualizado": "2026-12-17",
+  "meses": [
+    {"mes": "2026-12", "faturamento": null}
+  ],
   "semanas": [
-    {"semana": "2026-10-25", "commits": 0, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null},
-    {"semana": "2026-11-01", "commits": 0, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null},
-    {"semana": "2026-11-08", "commits": 0, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null},
-    {"semana": "2026-11-15", "commits": 0, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null},
-    {"semana": "2026-11-22", "commits": 0, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null},
-    {"semana": "2026-11-29", "commits": 23, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null},
-    {"semana": "2026-12-06", "commits": 0, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null},
-    {"semana": "2026-12-13", "commits": 3, "faturamento": null, "clientes": null, "sono_h": null, "treinos": null, "posts": null, "seguidores": null}
+    {"semana": "2026-10-25", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
+    {"semana": "2026-11-01", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
+    {"semana": "2026-11-08", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
+    {"semana": "2026-11-15", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
+    {"semana": "2026-11-22", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
+    {"semana": "2026-11-29", "commits": 23, "sono_h": null, "treinos": null, "posts": null},
+    {"semana": "2026-12-06", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
+    {"semana": "2026-12-13", "commits": 6, "sono_h": null, "treinos": null, "posts": null}
   ]
 }
