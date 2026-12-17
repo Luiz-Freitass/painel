@@ -1,7 +1,7 @@
 name: Atualiza painel
 on:
   schedule:
-    - cron: '7 * * * *'   # a cada hora
+    - cron: '23,53 * * * *'   # a cada meia hora (fora da hora cheia, que o GitHub atrasa)
   workflow_dispatch:
 permissions:
   contents: write

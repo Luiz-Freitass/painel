@@ -239,7 +239,7 @@ footer{color:var(--dim);font-size:12px}
 
   const tc = agg(S.commits.rows,'soma');
   document.getElementById('lado-commits').textContent = tc===null ? '—' : nf0.format(tc);
-  if (dados.atualizado) document.getElementById('rodape').textContent = 'Atualizado em ' + dia(dados.atualizado) + '/' + dados.atualizado.slice(0,4) + '. GitHub e Notion atualizam sozinhos a cada hora.';
+  if (dados.atualizado) document.getElementById('rodape').textContent = 'Atualizado em ' + dia(dados.atualizado) + '/' + dados.atualizado.slice(0,4) + '. GitHub e Notion atualizam sozinhos a cada meia hora.';
 
   function tip(el, svg, rows, cx, meia, W, H, x){
     const t = document.createElement('div'); t.className='tip'; t.hidden=true; el.appendChild(t);
