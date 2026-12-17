@@ -1,10 +1,11 @@
-name: Atualiza GitHub
+name: Atualiza painel
 on:
   schedule:
-    - cron: '0 3,15 * * *'   # 00h e 12h no horário de Brasília
+    - cron: '7 * * * *'   # a cada hora
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: painel
 jobs:
   atualiza:
     runs-on: ubuntu-latest
@@ -16,8 +17,11 @@ jobs:
       - run: node scripts/github.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: node scripts/notion.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
       - run: |
           git config user.name "painel-bot"
           git config user.email "painel-bot@users.noreply.github.com"
           git add github.json dados.json
-          git diff --cached --quiet || (git commit -m "GitHub: números do dia" && git push)
+          git diff --cached --quiet || (git commit -m "Números do dia (GitHub e Notion)" && git push)
