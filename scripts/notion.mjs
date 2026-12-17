@@ -47,6 +47,9 @@ if (hab) {
 const fat = await acharBanco('Faturamento');
 if (fat) {
   const pags = (await linhas(fat.id)).map(l => ({ d: pega(l, 'Data'), v: pega(l, 'Valor'), p: pega(l, 'Projeto') })).filter(x => x.d && typeof x.v === 'number');
+  // Tabela vazia = ainda sem dado (não é o mesmo que R$ 0)
+  if (!pags.length) console.log('Faturamento: tabela vazia, mantendo sem dado');
+  else {
   const porMes = {};
   for (const x of pags) porMes[x.d.slice(0, 7)] = (porMes[x.d.slice(0, 7)] || 0) + x.v;
   const mesAtual = hoje.slice(0, 7);
@@ -60,6 +63,7 @@ if (fat) {
     }
   }
   console.log('Faturamento:', pags.length, 'pagamentos');
+  }
 }
 
 // 3) Livros: o que está "Lendo" e os terminados
