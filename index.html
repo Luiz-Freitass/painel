@@ -518,7 +518,7 @@ footer{color:var(--dim);font-size:12px}
   function desenha(){
     const W=innerWidth,H=innerHeight;svg.attr('viewBox','0 0 '+W+' '+H).selectAll('*').remove();
     const x=d3.scaleLinear([0,pts.length-1],[-20,W*0.97]);
-    const y=d3.scaleLinear([0,d3.max(pts)||1],[H*0.92,H*0.08]);
+    const y=d3.scaleLinear([0,d3.max(pts)||1],[H*0.92,H*0.5]);
     const g=svg.append('defs').append('linearGradient').attr('id','fundo-ar').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',1);
     g.append('stop').attr('offset',0).attr('stop-color','#fff').attr('stop-opacity',.035);
     g.append('stop').attr('offset',1).attr('stop-color','#fff').attr('stop-opacity',0);
