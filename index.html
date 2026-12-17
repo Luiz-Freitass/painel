@@ -113,6 +113,11 @@ details ul{margin:8px 0 0;padding-left:1.2em;line-height:1.6}
 .hq i{aspect-ratio:1;border-radius:3px;max-width:22px}
 .hq i.sim{background:#39d353}.hq i.nao{background:#27272a}.hq i.sem{border:1px dashed #3f3f46}
 footer{color:var(--dim);font-size:12px}
+
+/* Linha de fundo: contribuicoes acumuladas no ano, bem discreta */
+#fundo{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.pp{position:relative;z-index:1}
+.card{background:rgba(21,21,21,.86)!important}
 </style>
 </head>
 <body>
@@ -500,6 +505,30 @@ footer{color:var(--dim);font-size:12px}
   function tudo(){ marcar(); desenharPrincipal(); desenharGithub(); desenharSparks(); }
   tudo();
   let t; window.addEventListener('resize', ()=>{ clearTimeout(t); t=setTimeout(tudo,150); });
+})();
+</script>
+<svg id="fundo" aria-hidden="true"></svg>
+<script>
+// Linha de fundo: soma das contribuicoes do GitHub no ano, semana a semana (dado real)
+(async()=>{
+  const gh=await fetch('github.json').then(r=>r.json()).catch(()=>null);
+  if(!gh||!gh.dias) return;
+  let acc=0;const pts=[];gh.dias.forEach(([d,n],i)=>{acc+=n;if(i%7===6||i===gh.dias.length-1)pts.push(acc);});
+  const svg=d3.select('#fundo');
+  function desenha(){
+    const W=innerWidth,H=innerHeight;svg.attr('viewBox','0 0 '+W+' '+H).selectAll('*').remove();
+    const x=d3.scaleLinear([0,pts.length-1],[-20,W*0.97]);
+    const y=d3.scaleLinear([0,d3.max(pts)||1],[H*0.92,H*0.08]);
+    const g=svg.append('defs').append('linearGradient').attr('id','fundo-ar').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',1);
+    g.append('stop').attr('offset',0).attr('stop-color','#fff').attr('stop-opacity',.035);
+    g.append('stop').attr('offset',1).attr('stop-color','#fff').attr('stop-opacity',0);
+    const c=d3.curveMonotoneX;
+    svg.append('path').attr('d',d3.area().x((d,i)=>x(i)).y0(H).y1(d=>y(d)).curve(c)(pts)).attr('fill','url(#fundo-ar)');
+    svg.append('path').attr('d',d3.line().x((d,i)=>x(i)).y(d=>y(d)).curve(c)(pts)).attr('fill','none').attr('stroke','#fff').attr('stroke-width',1.25).attr('opacity',.14);
+    const L=pts.length-1;
+    svg.append('circle').attr('cx',x(L)).attr('cy',y(pts[L])).attr('r',3).attr('fill','#fff').attr('opacity',.3);
+  }
+  desenha();addEventListener('resize',desenha);
 })();
 </script>
 </body>
