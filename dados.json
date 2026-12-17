@@ -17,9 +17,9 @@
     {"semana": "2026-11-22", "commits": 2, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
     {"semana": "2026-11-29", "commits": 26, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
     {"semana": "2026-12-06", "commits": 19, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
-    {"semana": "2026-12-13", "commits": 20, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null}
+    {"semana": "2026-12-13", "commits": 21, "sono_h": null, "treinos": 0, "posts": 1, "leitura_h": 2.2}
   ],
   "dias": [
-    ["2026-11-09",1,0,0]
+    ["2026-12-17",1,0,0]
   ]
 }
