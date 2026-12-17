@@ -1,5 +1,8 @@
 {
   "atualizado": "2026-12-17",
+  "projetos": [
+    {"nome": "Selari", "desc": "Sites e landing pages para pequenos negócios.", "url": "https://selari.com.br", "logo": "https://selari.com.br/favicon.svg", "status": "No ar", "numeros": [{"rotulo": "Faturamento do mês", "valor": null, "tipo": "reais"},{"rotulo": "Clientes", "valor": null}]}
+  ],
   "meses": [
     {"mes": "2026-12", "faturamento": null}
   ],
@@ -11,6 +14,6 @@
     {"semana": "2026-11-22", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
     {"semana": "2026-11-29", "commits": 23, "sono_h": null, "treinos": null, "posts": null},
     {"semana": "2026-12-06", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-12-13", "commits": 6, "sono_h": null, "treinos": null, "posts": null}
+    {"semana": "2026-12-13", "commits": 7, "sono_h": null, "treinos": null, "posts": null}
   ]
 }

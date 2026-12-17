@@ -33,10 +33,31 @@ main{display:flex;flex-direction:column;gap:28px;min-width:0}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .unit{color:var(--mut);font-size:14px;margin-left:6px}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;background:#0f0f0f;border:1px solid var(--line);border-radius:10px;padding:3px}
-.tabs button{all:unset;cursor:pointer;font-size:13px;color:var(--mut);padding:5px 10px;border-radius:7px}
-.tabs button[aria-pressed="true"]{background:#262626;color:var(--fg)}
-.tabs button:focus-visible{outline:2px solid var(--fg)}
+.menu{position:relative}
+.menu>button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--fg);background:#0f0f0f;border:1px solid var(--line);border-radius:10px;padding:7px 10px 7px 12px}
+.menu>button:hover{border-color:#3f3f46}
+.menu>button:focus-visible,.menu li:focus-visible{outline:2px solid var(--fg)}
+.menu svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.menu>button[aria-expanded="true"] svg{transform:rotate(180deg)}
+.menu ul{position:absolute;right:0;top:calc(100% + 6px);z-index:5;margin:0;padding:4px;list-style:none;min-width:170px;background:#111;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.menu li{cursor:pointer;font-size:13px;color:var(--mut);padding:7px 10px;border-radius:7px;display:flex;justify-content:space-between;gap:12px}
+.menu li:hover,.menu li.ativo{background:#1f1f1f;color:var(--fg)}
+.menu li[aria-selected="true"]::after{content:"✓";color:var(--fg)}
+.proj{display:flex;gap:14px;align-items:flex-start;padding:16px;text-decoration:none;color:inherit;transition:border-color .15s}
+.proj:hover{border-color:#3f3f46}
+.logo{width:44px;height:44px;border-radius:12px;background:#0A0F1F;border:1px solid var(--line);display:grid;place-items:center;flex:none;overflow:hidden}
+.logo img{width:28px;height:28px}
+.proj .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.proj .tt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.proj h3{font-size:15px;font-weight:700;margin:0}
+.status{font-size:11px;color:#4ade80;display:inline-flex;align-items:center;gap:5px}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.proj p{margin:0;color:var(--mut);font-size:13px;line-height:1.4}
+.nums{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+.nums div{display:flex;flex-direction:column;gap:1px}
+.nums span{color:var(--dim);font-size:11px}
+.nums b{font-size:14px;font-variant-numeric:tabular-nums}
+.nums b.vazio{color:var(--dim);font-weight:400;font-size:13px}
 .chart{position:relative;min-height:220px}
 .chart svg,.spark svg{display:block;overflow:visible}
 .chart text,.spark text{fill:var(--dim);font-size:11px;font-family:inherit}
@@ -98,12 +119,15 @@ footer{color:var(--dim);font-size:12px}
     <section class="card" id="principal">
       <div class="head">
         <div id="titulo">—</div>
-        <div class="tabs" role="group" aria-label="Número do gráfico">
-          <button type="button" data-aba="commits" aria-pressed="false">Contribuições</button>
-          <button type="button" data-aba="faturamento" aria-pressed="false">Faturamento</button>
-          <button type="button" data-aba="sono_h" aria-pressed="false">Sono</button>
-          <button type="button" data-aba="treinos" aria-pressed="false">Treinos</button>
-          <button type="button" data-aba="posts" aria-pressed="false">Posts</button>
+        <div class="menu">
+          <button type="button" id="menu-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Escolher o número do gráfico"><span id="menu-txt">Contribuições</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul role="listbox" id="menu-lista" aria-label="Número do gráfico" hidden>
+            <li role="option" tabindex="-1" data-aba="commits">Contribuições</li>
+            <li role="option" tabindex="-1" data-aba="faturamento">Faturamento</li>
+            <li role="option" tabindex="-1" data-aba="sono_h">Sono</li>
+            <li role="option" tabindex="-1" data-aba="treinos">Treinos</li>
+            <li role="option" tabindex="-1" data-aba="posts">Posts</li>
+          </ul>
         </div>
       </div>
       <div class="chart" id="grafico"></div>
@@ -118,6 +142,11 @@ footer{color:var(--dim);font-size:12px}
         <a href="https://github.com/Luiz-Freitass" target="_blank" rel="noopener" id="gh-link">github.com/Luiz-Freitass</a>
         <span class="escala">menos <i style="background:#1c1c1f"></i><i style="background:#0e4429"></i><i style="background:#006d32"></i><i style="background:#26a641"></i><i style="background:#39d353"></i> mais</span>
       </div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Projetos</h2><span id="proj-n"></span></div>
+      <div class="grid" id="projetos"></div>
     </section>
 
     <section>
@@ -212,9 +241,27 @@ footer{color:var(--dim);font-size:12px}
 
   // Gráfico grande
   let aba = 'commits';
-  const botoes = document.querySelectorAll('.tabs button');
-  function marcar(){ botoes.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.aba===aba))); }
-  botoes.forEach(b=>b.addEventListener('click', ()=>{ aba=b.dataset.aba; marcar(); desenharPrincipal(); }));
+  const mBtn = document.getElementById('menu-btn'), mLista = document.getElementById('menu-lista');
+  const opcoes = [...mLista.querySelectorAll('li')];
+  function marcar(){
+    opcoes.forEach(o=>o.setAttribute('aria-selected', String(o.dataset.aba===aba)));
+    document.getElementById('menu-txt').textContent = opcoes.find(o=>o.dataset.aba===aba).textContent;
+  }
+  function abrir(){ mLista.hidden=false; mBtn.setAttribute('aria-expanded','true'); (opcoes.find(o=>o.dataset.aba===aba)||opcoes[0]).focus(); }
+  function fechar(foco){ mLista.hidden=true; mBtn.setAttribute('aria-expanded','false'); if (foco) mBtn.focus(); }
+  function escolher(o){ aba=o.dataset.aba; marcar(); fechar(true); desenharPrincipal(); }
+  mBtn.addEventListener('click', ()=> mLista.hidden ? abrir() : fechar());
+  mBtn.addEventListener('keydown', e=>{ if (e.key==='ArrowDown'){ e.preventDefault(); abrir(); } });
+  opcoes.forEach((o,i)=>{
+    o.addEventListener('click', ()=>escolher(o));
+    o.addEventListener('keydown', e=>{
+      if (e.key==='ArrowDown'){ e.preventDefault(); opcoes[(i+1)%opcoes.length].focus(); }
+      else if (e.key==='ArrowUp'){ e.preventDefault(); opcoes[(i-1+opcoes.length)%opcoes.length].focus(); }
+      else if (e.key==='Enter'||e.key===' '){ e.preventDefault(); escolher(o); }
+      else if (e.key==='Escape'||e.key==='Tab'){ fechar(e.key==='Escape'); }
+    });
+  });
+  document.addEventListener('click', e=>{ if (!mLista.hidden && !e.target.closest('.menu')) fechar(); });
 
   function desenharPrincipal(){
     const x = S[aba], rows = x.rows;
@@ -362,6 +409,30 @@ footer{color:var(--dim);font-size:12px}
       svg.append('g').selectAll('circle').data(rows.filter(def)).join('circle').attr('cx',r=>xs(r.k)).attr('cy',r=>y(r.v)).attr('r',1.8).style('fill','#fafafa');
       tip(el, svg, rows, r=>xs(r.k), Math.max(4,xs.step()/2), W, H, x);
     }
+  }
+
+  // Projetos
+  const projetos = dados.projetos || [];
+  const gp = document.getElementById('projetos');
+  document.getElementById('proj-n').textContent = projetos.length===1 ? '1 projeto' : projetos.length+' projetos';
+  for (const pr of projetos){
+    const a = document.createElement(pr.url ? 'a' : 'article'); a.className='card proj';
+    if (pr.url){ a.href=pr.url; a.target='_blank'; a.rel='noopener'; }
+    a.innerHTML = '<span class="logo"></span><div class="info"><div class="tt"><h3></h3><span class="status"></span></div><p></p><div class="nums"></div></div>';
+    const logo = a.querySelector('.logo');
+    if (pr.logo){ const im=document.createElement('img'); im.src=pr.logo; im.alt=''; im.onerror=()=>{ logo.textContent=pr.nome[0]; }; logo.appendChild(im); } else logo.textContent=pr.nome[0];
+    a.querySelector('h3').textContent = pr.nome;
+    a.querySelector('.status').textContent = pr.status||'';
+    a.querySelector('p').textContent = pr.desc||'';
+    const nums = a.querySelector('.nums');
+    for (const n of (pr.numeros||[])){
+      const d=document.createElement('div'); d.innerHTML='<span></span><b></b>';
+      d.querySelector('span').textContent=n.rotulo;
+      const b=d.querySelector('b'), v=num(n.valor);
+      if (v===null){ b.textContent='sem dado'; b.classList.add('vazio'); } else b.textContent = n.tipo==='reais' ? brl.format(v) : nf0.format(v);
+      nums.appendChild(d);
+    }
+    gp.appendChild(a);
   }
 
   // Tabela por semana
