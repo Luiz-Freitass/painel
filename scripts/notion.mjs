@@ -18,12 +18,12 @@ if (hab) {
     const d = pega(l, 'Data', 'Date');
     if (!d) continue;
     dias.push({ d, sono: pega(l, 'Sono (h)'), treino: !!pega(l, 'Treino'), leitura: pega(l, 'Leitura (min)'), posts: pega(l, 'Posts'),
-      agua: !!pega(l, 'Água 2L'), ingles: !!pega(l, 'Inglês'), acucar: !!pega(l, 'Sem açúcar') });
+      agua: !!pega(l, 'Água 2L'), ingles: !!pega(l, 'Inglês') });
   }
   dias.sort((a, b) => a.d.localeCompare(b.d));
   // Últimos 60 dias para o cartão Hábitos
   const corte = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-  dados.dias = dias.filter(x => x.d >= corte && x.d <= hoje).map(x => [x.d, x.agua ? 1 : 0, x.ingles ? 1 : 0, x.acucar ? 1 : 0, x.treino ? 1 : 0]);
+  dados.dias = dias.filter(x => x.d >= corte && x.d <= hoje).map(x => [x.d, x.agua ? 1 : 0, x.ingles ? 1 : 0, x.treino ? 1 : 0]);
 
   const sem = {};
   for (const x of dias) (sem[domingo(x.d)] ||= []).push(x);

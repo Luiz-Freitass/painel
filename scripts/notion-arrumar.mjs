@@ -20,7 +20,8 @@ renomear('Date', 'Data');
 renomear('Workout', 'Treino');
 renomear('2L of water', 'Água 2L');
 renomear('Inglish', 'Inglês');
-renomear('No sugar', 'Sem açúcar');
+apagar('No sugar');
+apagar('Sem açúcar');
 apagar('Work');
 apagar('Notes and Visualization');
 apagar('Read pages');
@@ -32,11 +33,11 @@ if (Object.keys(mud).length) {
   await api('PATCH', '/databases/' + habito.id, { properties: mud });
   console.log('Colunas ajustadas:', Object.keys(mud).length);
 }
-// Barra de progresso passa a contar só as 4 caixinhas que ficaram
+// Barra de progresso passa a contar só as 3 caixinhas que ficaram
 const barra = por('Barra de progresso');
 if (barra) {
   await api('PATCH', '/databases/' + habito.id, { properties: { [barra[1].id]: { formula: { expression:
-    '(if(prop("Água 2L"), 1, 0) + if(prop("Inglês"), 1, 0) + if(prop("Sem açúcar"), 1, 0) + if(prop("Treino"), 1, 0)) / 4' } } } });
+    '(if(prop("Água 2L"), 1, 0) + if(prop("Inglês"), 1, 0) + if(prop("Treino"), 1, 0)) / 3' } } } });
   console.log('Barra de progresso refeita.');
 }
 
