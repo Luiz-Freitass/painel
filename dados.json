@@ -1,5 +1,7 @@
 {
   "atualizado": "2026-12-17",
+  "lendo": null,
+  "livros_terminados": [],
   "projetos": [
     {"nome": "Selari", "desc": "Sites e landing pages para pequenos negócios.", "url": "https://selari.com.br", "logo": "https://selari.com.br/favicon.svg", "status": "No ar", "numeros": [{"rotulo": "Faturamento do mês", "valor": null, "tipo": "reais"},{"rotulo": "Clientes", "valor": 2}]},
     {"nome": "Focuz", "desc": "Fazia o paciente da nutricionista voltar para o retorno, sem lembrete manual.", "url": "https://www.instagram.com/focuz.nutri/", "logo": "focuz.jpg", "logo_cheio": true, "status": "Encerrado", "numeros": [{"rotulo": "Faturamento total", "valor": 0, "tipo": "reais"}]}
@@ -8,13 +10,13 @@
     {"mes": "2026-12", "faturamento": null}
   ],
   "semanas": [
-    {"semana": "2026-10-25", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-11-01", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-11-08", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-11-15", "commits": 0, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-11-22", "commits": 2, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-11-29", "commits": 26, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-12-06", "commits": 19, "sono_h": null, "treinos": null, "posts": null},
-    {"semana": "2026-12-13", "commits": 12, "sono_h": null, "treinos": null, "posts": null}
+    {"semana": "2026-10-25", "commits": 0, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
+    {"semana": "2026-11-01", "commits": 0, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
+    {"semana": "2026-11-08", "commits": 0, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
+    {"semana": "2026-11-15", "commits": 0, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
+    {"semana": "2026-11-22", "commits": 2, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
+    {"semana": "2026-11-29", "commits": 26, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
+    {"semana": "2026-12-06", "commits": 19, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null},
+    {"semana": "2026-12-13", "commits": 15, "sono_h": null, "treinos": null, "posts": null, "leitura_h": null}
   ]
 }

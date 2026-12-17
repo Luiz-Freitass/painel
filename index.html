@@ -69,6 +69,7 @@ main{display:flex;flex-direction:column;gap:28px;min-width:0}
 @media (max-width:600px){.sec{flex-direction:column;align-items:flex-start;gap:3px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .m{display:flex;flex-direction:column;gap:6px;padding:16px}
+.m.largo{grid-column:1/-1}
 .mtop{display:flex;align-items:center;gap:10px}
 .ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
 .ico svg{width:16px;height:16px;fill:none;stroke:#0a0a0a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -96,7 +97,10 @@ details ul{margin:8px 0 0;padding-left:1.2em;line-height:1.6}
 .escala i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .delta{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;min-height:15px}
 .delta.sobe{color:#4ade80}.delta.desce{color:#f87171}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.duo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:4px}
+@media (max-width:600px){.duo{grid-template-columns:1fr}}
+.lendo{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+.lendo svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sub{display:flex;flex-direction:column;gap:3px;min-width:0}
 .sub .rot{color:var(--dim);font-size:12px}
 .sub .val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -128,6 +132,7 @@ footer{color:var(--dim);font-size:12px}
             <li role="option" tabindex="-1" data-aba="faturamento">Faturamento</li>
             <li role="option" tabindex="-1" data-aba="sono_h">Sono</li>
             <li role="option" tabindex="-1" data-aba="treinos">Treinos</li>
+            <li role="option" tabindex="-1" data-aba="leitura_h">Leitura</li>
             <li role="option" tabindex="-1" data-aba="posts">Posts</li>
           </ul>
         </div>
@@ -160,7 +165,7 @@ footer{color:var(--dim);font-size:12px}
       <div class="sec"><h2>Todas as semanas</h2><span>semana começa no domingo</span></div>
       <div class="tabwrap">
         <table>
-          <thead><tr><th>Semana de</th><th>GitHub</th><th>Sono (h)</th><th>Treinos</th><th>Posts</th></tr></thead>
+          <thead><tr><th>Semana de</th><th>GitHub</th><th>Sono (h)</th><th>Treinos</th><th>Leitura (h)</th><th>Posts</th></tr></thead>
           <tbody id="linhas"></tbody>
         </table>
       </div>
@@ -173,7 +178,7 @@ footer{color:var(--dim);font-size:12px}
         <li>Os cartões somam as últimas 2 semanas e comparam com as 2 anteriores. O faturamento compara este mês com o mês passado.</li>
         <li>GitHub: commits, pull requests e issues que o GitHub conta na conta Luiz-Freitass.</li>
         <li>Faturamento: dinheiro que entrou no mês, de qualquer projeto.</li>
-        <li>Corpo: sono é a média de horas por noite; treinos é quantos treinos foram feitos.</li>
+        <li>Corpo e mente: sono é a média de horas por noite; treinos é quantos treinos foram feitos; leitura é o total de horas lidas.</li>
         <li>"sem dado": número ainda não informado.</li>
       </ul>
     </details>
@@ -211,6 +216,7 @@ footer{color:var(--dim);font-size:12px}
     faturamento:{nome:'Faturamento', rows:ult6.map(k=>({k, rot:MES[Number(k.slice(5,7))-1], pre:mesNome(k), v:porMes[k]??null})), agreg:'soma', jan:1, fmt:v=>brl.format(v), eixo:reaisCurto, suf:'', tit:'faturados nos últimos 6 meses', ref:'vs mês passado', aria:'Faturamento por mês'},
     sono_h:     {nome:'Sono', rows:semRows('sono_h'), agreg:'media', jan:2, fmt:v=>nf1.format(v), eixo:v=>nf1.format(v)+' h', suf:' h/noite', tit:'h de sono por noite, média de 12 semanas', ref:'vs 2 semanas antes', aria:'Horas de sono por noite, média da semana'},
     treinos:    {nome:'Treinos', rows:semRows('treinos'), agreg:'soma', jan:2, fmt:v=>nf0.format(v), eixo:v=>nf0.format(v), suf:'', tit:'treinos em 12 semanas', ref:'vs 2 semanas antes', aria:'Treinos por semana'},
+    leitura_h:  {nome:'Leitura', rows:semRows('leitura_h'), agreg:'soma', jan:2, fmt:v=>nf1.format(v), eixo:v=>nf1.format(v)+' h', suf:' h', tit:'h de leitura em 12 semanas', ref:'vs 2 semanas antes', aria:'Horas de leitura por semana'},
     posts:      {nome:'Posts', rows:semRows('posts'), agreg:'soma', jan:2, fmt:v=>nf0.format(v), eixo:v=>nf0.format(v), suf:'', tit:'posts em 12 semanas', ref:'vs 2 semanas antes', aria:'Posts por semana'}
   };
   function agg(rows, modo){
@@ -342,17 +348,17 @@ footer{color:var(--dim);font-size:12px}
   const CARTOES = [
     {c:'commits', desc:'Contribuições nas últimas 2 semanas.', cor:'#a3e635', ico:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>'},
     {c:'faturamento', desc:'Dinheiro que entrou este mês, de qualquer projeto.', cor:'#facc15', ico:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.5 9.5c0-1-1.1-1.8-2.5-1.8s-2.5.8-2.5 1.8 1.1 1.6 2.5 1.9 2.5.9 2.5 1.9-1.1 1.9-2.5 1.9-2.5-.8-2.5-1.8"/>'},
-    {duo:['sono_h','treinos'], nome:'Corpo', desc:'Sono e treinos nas últimas 2 semanas.', cor:'#818cf8', ico:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>'},
+    {duo:['sono_h','treinos','leitura_h'], nome:'Corpo e mente', desc:'Sono, treinos e leitura nas últimas 2 semanas.', cor:'#818cf8', ico:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>'},
     {c:'posts', desc:'Posts publicados nas últimas 2 semanas.', cor:'#f472b6', ico:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'}
   ];
-  const SUFCARD = {sono_h:' h/noite', treinos:' treinos'};
+  const SUFCARD = {sono_h:' h/noite', treinos:' treinos', leitura_h:' h'};
   function delta(c){
     const {atual, ant} = janela(c), x = S[c];
     const p = document.createElement('div'); p.className='delta';
     if (atual===null || ant===null){ p.textContent = atual===null ? '' : 'sem comparação ainda'; return p; }
     const d = Math.round((atual-ant)*10)/10;
     p.classList.add(d>0?'sobe':d<0?'desce':'igual');
-    p.textContent = (d>0?'↑ +':d<0?'↓ −':'= ')+(d===0?'':x.fmt(Math.abs(d))+(c==='sono_h'?' h':''))+(d===0?'igual ':' ')+x.ref;
+    p.textContent = (d>0?'↑ +':d<0?'↓ −':'= ')+(d===0?'':x.fmt(Math.abs(d))+(c==='sono_h'||c==='leitura_h'?' h':''))+(d===0?'igual ':' ')+x.ref;
     return p;
   }
   const grade = document.getElementById('cartoes');
@@ -364,6 +370,7 @@ footer{color:var(--dim);font-size:12px}
     a.querySelector('p').textContent = k.desc;
     const pill = a.querySelector('.pill');
     if (k.duo){
+      a.classList.add('largo');
       pill.textContent = '2 semanas'; pill.classList.add('vazio');
       const duo = document.createElement('div'); duo.className='duo';
       for (const c of k.duo){
@@ -379,6 +386,13 @@ footer{color:var(--dim);font-size:12px}
         duo.appendChild(sub);
       }
       a.appendChild(duo);
+      const ano = String(hoje.getFullYear());
+      const nLivros = (dados.livros_terminados||[]).filter(l=>String(l.data||'').startsWith(ano)).length;
+      const ld = document.createElement('div'); ld.className='lendo';
+      ld.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21V5"/></svg><span></span>';
+      const l = dados.lendo;
+      ld.querySelector('span').textContent = (l && l.titulo ? 'Lendo: '+l.titulo+(l.autor?', de '+l.autor:'') : 'Livro atual: sem dado') + ' · ' + (nLivros===1?'1 livro terminado':nLivros+' livros terminados') + ' em ' + ano;
+      a.appendChild(ld);
     } else {
       const {atual} = janela(k.c);
       if (atual===null){ pill.textContent='sem dado'; pill.classList.add('vazio'); } else pill.textContent = S[k.c].fmt(atual);
@@ -391,7 +405,7 @@ footer{color:var(--dim);font-size:12px}
   function desenharSparks(){
     for (const {el, c, H} of sparks){
       const x = S[c], rows = x.rows;
-      const W = Math.max(110, el.clientWidth||240);
+      const W = Math.max(80, el.clientWidth||240);
       el.innerHTML='';
       const svg = d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label', x.aria);
       const xs = d3.scalePoint().domain(rows.map(r=>r.k)).range([3,W-3]);
@@ -443,7 +457,7 @@ footer{color:var(--dim);font-size:12px}
   for (const r of [...semanas].reverse()){
     const tr = document.createElement('tr');
     const td0 = document.createElement('td'); td0.textContent = dia(r.semana)+'/'+r.semana.slice(0,4); tr.appendChild(td0);
-    for (const c of ['commits','sono_h','treinos','posts']){ const td=document.createElement('td'); const v=num(r[c]); td.textContent = v===null?'':S[c].fmt(v); tr.appendChild(td); }
+    for (const c of ['commits','sono_h','treinos','leitura_h','posts']){ const td=document.createElement('td'); const v=num(r[c]); td.textContent = v===null?'':S[c].fmt(v); tr.appendChild(td); }
     tb.appendChild(tr);
   }
 

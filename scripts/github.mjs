@@ -30,7 +30,7 @@ for (const [d, n] of dias) {
   porSemana[dom] = (porSemana[dom] || 0) + n;
 }
 const dados = JSON.parse(readFileSync('dados.json', 'utf8'));
-const vazio = { commits: null, sono_h: null, treinos: null, posts: null };
+const vazio = { commits: null, sono_h: null, treinos: null, posts: null, leitura_h: null };
 const primeira = dados.semanas.map(s => s.semana).sort()[0];
 for (const [dom, n] of Object.entries(porSemana)) {
   if (dom < primeira) continue;
